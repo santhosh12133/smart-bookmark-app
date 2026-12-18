@@ -1,16 +1,14 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { returnPath } from '@/lib/return-path'
 import { env } from '@/lib/env'
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
   const redirectTo = requestUrl.searchParams.get('redirectTo')
-  const safeRedirect =
-    redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
-      ? redirectTo
-      : '/'
+  const safeRedirect = returnPath(redirectTo)
 
   if (!code) {
     return NextResponse.redirect(

@@ -214,7 +214,7 @@ smart-bookmark-app/
 
 ## Prerequisites
 
-- Node.js compatible with the installed Next.js release.
+- Node.js 24 for the app and built-in TypeScript test runner.
 - npm.
 - A Supabase project.
 - Google OAuth credentials configured through Supabase Auth.
@@ -238,7 +238,7 @@ For production, configure the same public variables in Vercel with the productio
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Start the development server:
@@ -253,6 +253,7 @@ Open `http://localhost:3000`.
 
 ```bash
 npm run lint
+node --test tests/return-path.test.mjs
 npm run build
 npm run start
 ```
