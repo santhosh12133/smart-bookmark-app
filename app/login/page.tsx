@@ -1,24 +1,19 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { returnPath } from "@/lib/return-path"
 import { supabase } from "@/lib/supabaseClient"
 
 function LoginContent() {
   const searchParams = useSearchParams()
   const [loading, setLoading] = useState(false)
-  const [animated, setAnimated] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setAnimated(true)
-    const authError = searchParams.get("error")
-    if (authError === "oauth_callback_failed") {
-      setError("Google sign-in could not be completed. Please try again.")
-    } else if (authError === "missing_code") {
-      setError("The sign-in request was incomplete. Please try again.")
-    }
-  }, [searchParams])
+  const [loginError, setError] = useState<string | null>(null)
+  const authError = searchParams.get("error")
+  const callbackError = authError === "oauth_callback_failed"
+    ? "Google sign-in could not be completed. Please try again."
+    : authError === "missing_code" ? "The sign-in request was incomplete. Please try again." : null
+  const error = loading ? null : loginError || callbackError
 
   const handleLogin = async () => {
     setLoading(true)
@@ -26,7 +21,7 @@ function LoginContent() {
 
     try {
       const requestedPath = searchParams.get("redirectTo")
-      const safePath = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/"
+      const safePath = returnPath(requestedPath)
       const callbackUrl = new URL("/auth/callback", window.location.origin)
       if (safePath !== "/") callbackUrl.searchParams.set("redirectTo", safePath)
 
@@ -55,7 +50,7 @@ function LoginContent() {
 
       <section
         aria-labelledby="login-title"
-        className={`login-shell relative w-full max-w-4xl overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.06] p-5 sm:p-8 lg:p-10 shadow-2xl shadow-black/40 backdrop-blur-2xl transition-all duration-500 ease-out ${animated ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+        className="enter-panel login-shell relative w-full max-w-4xl overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.06] p-5 sm:p-8 lg:p-10 shadow-2xl shadow-black/40 backdrop-blur-2xl"
       >
         <div className="login-bento-grid">
           <div className="login-brand-tile rounded-[26px] border border-white/10 bg-white/[0.05] p-7 sm:p-8">
